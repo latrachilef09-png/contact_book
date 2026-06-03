@@ -6,7 +6,7 @@ from models import Contact
 from models import ContactNotFoundError
 from storage import load_contacts, save_contacts
 from storage import StorageError
-
+from config import validate_config
 from logger import get_logger
 
 log = get_logger(__name__)
@@ -70,6 +70,7 @@ def search_contacts(term):
 
 
 def main():
+    validate_config()
     if len(sys.argv) < 2:
         print("Usage:")
         print("python main.py add")
