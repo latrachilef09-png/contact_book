@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
 import os
 
-load_dotenv()  # reads .env and puts all values into os.environ
+load_dotenv()
 
 
 class Config:
@@ -9,7 +9,7 @@ class Config:
     DEBUG: bool = os.getenv("DEBUG", "false").lower() == "true"
     DATA_FILE: str = os.getenv("DATA_FILE", "contacts.json")
     LOG_FILE: str = os.getenv("LOG_FILE", "app.log")
-    OPENAI_API_KEY: str | None = os.getenv("OPENAI_API_KEY")
+    OPENAI_API_KEY: str | None = os.getenv("OPENAI_API_KEY") or None
 
 
 config = Config()

@@ -1,7 +1,9 @@
 import logging
 from pathlib import Path
 
-LOG_FILE = Path("app.log")
+from config import config
+
+LOG_FILE = Path(config.LOG_FILE)
 
 
 def get_logger(name: str) -> logging.Logger:

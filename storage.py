@@ -3,12 +3,12 @@ from pathlib import Path
 from models import Contact
 from models import StorageError
 
-DATA_FILE = Path("contacts.json")
 
-
+from config import config
 from logger import get_logger
 
-log = get_logger(__name__)  # __name__ = "storage"
+log = get_logger(__name__)
+DATA_FILE = Path(config.DATA_FILE)
 
 
 def load_contacts() -> list[Contact]:
@@ -16,7 +16,8 @@ def load_contacts() -> list[Contact]:
         if not DATA_FILE.exists():
             log.info("No contacts file found, starting fresh.")
             return []
-        data = json.loads(DATA_FILE.read_text())
+        with open(DATA_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
         contacts = [Contact.model_validate(item) for item in data]
         log.debug(f"Loaded {len(contacts)} contacts from disk.")
         return contacts
@@ -28,7 +29,9 @@ def load_contacts() -> list[Contact]:
 def save_contacts(contacts: list[Contact]) -> None:
     try:
         data = [c.model_dump() for c in contacts]
-        DATA_FILE.write_text(json.dumps(data, indent=2))
+        tmp = DATA_FILE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, indent=2))
+        tmp.replace(DATA_FILE)
         log.info(f"Saved {len(contacts)} contacts to disk.")
     except OSError as e:
         log.error(f"Failed to save contacts: {e}")

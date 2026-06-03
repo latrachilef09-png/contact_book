@@ -28,17 +28,17 @@ def add_contact():
         contacts.append(contact)
         save_contacts(contacts)
 
-        print("✅ Contact added successfully.")
+        print(" Contact added successfully.")
 
     except ValidationError as e:
-        print(f"❌ Invalid input: {e.errors()[0]['msg']}")
+        print(f" Invalid input: {e.errors()[0]['msg']}")
 
     except StorageError as e:
-        print(f"❌ Storage problem: {e}")
+        print(f" Storage problem: {e}")
 
     except Exception as e:
         log.error(f"Unexpected error: {e}")
-        print("❌ Unexpected error occurred.")
+        print(" Unexpected error occurred.")
 
 
 def list_contacts():
@@ -53,6 +53,9 @@ def list_contacts():
 
 
 def search_contacts(term):
+    if not term.strip():
+        print("❌ Empty search term")
+        return
     contacts = load_contacts()
 
     found = False
