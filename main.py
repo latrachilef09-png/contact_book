@@ -1,10 +1,15 @@
 import sys
-from models import Contact
-from storage import load_contacts, save_contacts
+
 from pydantic import ValidationError
+
+from models import Contact
 from models import ContactNotFoundError
+from storage import load_contacts, save_contacts
 from storage import StorageError
-from logger import log_error
+
+from logger import get_logger
+
+log = get_logger(__name__)
 
 
 def add_contact():
@@ -13,7 +18,11 @@ def add_contact():
         email = input("Email: ")
         phone = input("Phone: ")
 
-        contact = Contact(name=name, email=email, phone=phone)
+        contact = Contact(
+            name=name,
+            email=email,
+            phone=phone,
+        )
 
         contacts = load_contacts()
         contacts.append(contact)
@@ -28,18 +37,15 @@ def add_contact():
         print(f"❌ Storage problem: {e}")
 
     except Exception as e:
-        log_error(e)
+        log.error(f"Unexpected error: {e}")
         print("❌ Unexpected error occurred.")
-        # optional logging
 
 
 def list_contacts():
-    """Show all contacts"""
-
     contacts = load_contacts()
 
     if not contacts:
-        print("No contacts found")
+        print("No contacts found.")
         return
 
     for i, c in enumerate(contacts, start=1):
@@ -47,8 +53,6 @@ def list_contacts():
 
 
 def search_contacts(term):
-    """Search by name"""
-
     contacts = load_contacts()
 
     found = False
@@ -59,30 +63,38 @@ def search_contacts(term):
             found = True
 
     if not found:
-        print("No match found")
+        raise ContactNotFoundError(term)
 
 
 def main():
     if len(sys.argv) < 2:
-        print("Usage: add | list | search <name>")
+        print("Usage:")
+        print("python main.py add")
+        print("python main.py list")
+        print("python main.py search <name>")
         return
 
     command = sys.argv[1]
 
-    if command == "add":
-        add_contact()
+    try:
+        if command == "add":
+            add_contact()
 
-    elif command == "list":
-        list_contacts()
+        elif command == "list":
+            list_contacts()
 
-    elif command == "search":
-        if len(sys.argv) < 3:
-            print("Please provide a name to search")
-            return
-        search_contacts(sys.argv[2])
+        elif command == "search":
+            if len(sys.argv) < 3:
+                print("Please provide a name to search.")
+                return
 
-    else:
-        print("Unknown command")
+            search_contacts(sys.argv[2])
+
+        else:
+            print("Unknown command.")
+
+    except ContactNotFoundError as e:
+        print(e)
 
 
 if __name__ == "__main__":
