@@ -2,14 +2,14 @@ import sys
 
 from pydantic import ValidationError
 
-from models import Contact
-from models import ContactNotFoundError
-from storage import load_contacts, save_contacts
-from storage import StorageError
 from config import validate_config
 from logger import get_logger
+from models import Contact, ContactNotFoundError
+from repository import ContactRepository
+from storage import StorageError
 
 log = get_logger(__name__)
+repo = ContactRepository()
 
 
 def add_contact():
@@ -24,14 +24,14 @@ def add_contact():
             phone=phone,
         )
 
-        contacts = load_contacts()
-        contacts.append(contact)
-        save_contacts(contacts)
+        repo.add(contact)
 
-        print(" Contact added successfully.")
+        print("Contact added successfully.")
 
     except ValidationError as e:
         print(f" Invalid input: {e.errors()[0]['msg']}")
+    except ValueError as e:
+        print(e)
 
     except StorageError as e:
         print(f" Storage problem: {e}")
@@ -42,12 +42,12 @@ def add_contact():
 
 
 def list_contacts():
-    contacts = load_contacts()
+    contacts = repo.all()
 
     if not contacts:
         print("No contacts found.")
         return
-
+    print(f"Total contacts: {len(contacts)}\n")
     for i, c in enumerate(contacts, start=1):
         print(f"{i}. {c.name} | {c.email} | {c.phone}")
 
@@ -56,17 +56,21 @@ def search_contacts(term):
     if not term.strip():
         print("❌ Empty search term")
         return
-    contacts = load_contacts()
+    results = repo.find_by_name(term)
 
-    found = False
-
-    for c in contacts:
-        if term.lower() in c.name.lower():
-            print(f"Found: {c.name} | {c.email} | {c.phone}")
-            found = True
-
-    if not found:
+    if not results:
         raise ContactNotFoundError(term)
+
+    for c in results:
+        print(f"Found: {c.name} | {c.email} | {c.phone}")
+
+
+def delete_contact():
+    email = input("Email to delete: ")
+
+    repo.delete(email)
+
+    print("Contact deleted successfully.")
 
 
 def main():
@@ -76,6 +80,7 @@ def main():
         print("python main.py add")
         print("python main.py list")
         print("python main.py search <name>")
+        print("python main.py delete")
         return
 
     command = sys.argv[1]
@@ -93,7 +98,8 @@ def main():
                 return
 
             search_contacts(sys.argv[2])
-
+        elif command == "delete":
+            delete_contact()
         else:
             print("Unknown command.")
 
