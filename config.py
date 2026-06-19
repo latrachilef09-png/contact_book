@@ -1,5 +1,6 @@
-from dotenv import load_dotenv
 import os
+from dotenv import load_dotenv
+
 
 load_dotenv()
 
@@ -13,15 +14,8 @@ class Config:
 
 
 config = Config()
-from logger import get_logger
-
-log = get_logger("config")
 
 
 def validate_config() -> None:
-    """Check required settings exist before app starts."""
-
     if config.OPENAI_API_KEY is None:
-        log.warning("OPENAI_API_KEY is not set. AI features will be disabled.")
-
-    log.info(f"Config loaded. App: {config.APP_NAME}, Debug: {config.DEBUG}")
+        print("WARNING: OPENAI_API_KEY is not set. AI features will be disabled.")
